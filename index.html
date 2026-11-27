@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+  <title>Piloto web · Workspace de prueba</title>
+  <style>
+    :root { color-scheme: light; font-family: Aptos, Segoe UI, Arial, sans-serif; --ink:#142a39; --muted:#526575; --line:#d9e4e8; --blue:#176b85; --pale:#eaf5f6; --bg:#f4f7f8; }
+    * { box-sizing:border-box } body { margin:0; color:var(--ink); background:var(--bg) } button,select,input { font:inherit }
+    .shell { max-width:1200px; margin:auto; padding:28px 20px 60px } header { background:#103349; color:#fff; border-radius:22px; padding:30px 34px; box-shadow:0 12px 30px #183c4c1c }
+    header p { color:#d0e7ea; margin:7px 0 0; line-height:1.5 } h1 { font-size:clamp(27px,4vw,42px); letter-spacing:-.04em; margin:0 } h2 { font-size:23px; margin:0 0 14px } h3 { margin:0 0 8px; font-size:17px }
+    .flag { display:inline-block; background:#b9e3e6; color:#103349; border-radius:999px; font-weight:700; font-size:12px; padding:6px 11px; margin-bottom:14px }
+    .notice { background:#fff9e8; border:1px solid #e9d59d; padding:14px 18px; border-radius:13px; margin:20px 0; line-height:1.45 }
+    nav { display:flex; gap:8px; margin:22px 0; flex-wrap:wrap } nav button, .action { border:1px solid var(--line); border-radius:10px; background:white; color:var(--ink); padding:10px 15px; cursor:pointer }
+    nav button[aria-selected=true], .action.primary { background:var(--blue); color:white; border-color:var(--blue) } .action:hover,nav button:hover { filter:brightness(.94) }
+    section[hidden] { display:none } .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px } .card, .panel { border:1px solid var(--line); background:white; border-radius:16px; padding:19px; box-shadow:0 3px 12px #1033490b }
+    .kpi { font-size:35px; font-weight:750; letter-spacing:-.04em } .small,.muted { color:var(--muted); font-size:14px; line-height:1.5 } .panel { margin:17px 0 } .controls { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:16px 0 }
+    input[type=search] { min-width:240px; flex:1; padding:10px 12px; border:1px solid #b9cbd2; border-radius:9px } input[type=file] { max-width:100% } .tablewrap { overflow:auto } table { width:100%; border-collapse:collapse; min-width:650px } th,td { padding:12px 11px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top } th { background:#edf5f6; font-size:13px } td { font-size:14px }
+    .badge { display:inline-block; border-radius:999px; padding:4px 9px; background:#eaf5f6; color:#075b73; font-size:12px; font-weight:700 } .step { margin:13px 0; padding-left:12px; border-left:3px solid #5eb6bc; line-height:1.5 } code { background:#edf2f4; border-radius:4px; padding:2px 5px; overflow-wrap:anywhere } pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#102b3b; color:#e9f7f7; padding:15px; border-radius:9px; line-height:1.5 }
+    .ok { color:#137345; font-weight:700 } .warn { color:#a25907; font-weight:700 } .error { color:#a13030; font-weight:700 } .footer { margin-top:20px; font-size:13px; color:var(--muted) }
+    @media(max-width:650px) { header { padding:23px } .shell { padding:14px } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header><span class="flag">PROTOTIPO DE FACTIBILIDAD · DATOS DE EJEMPLO</span><h1>Workspace de prueba</h1><p>Una vista única para procesos, tareas y fuentes. Esta interfaz se puede compartir mediante una URL; las tareas cargadas permanecen solamente en la memoria de cada navegador.</p></header>
+  <div class="notice"><strong>Para esta prueba usa solo datos ficticios:</strong> prueba primero con información ficticia. El CSV se lee en la memoria del navegador y se pierde al recargar. Este piloto no tiene login, roles, API ni base de datos. Si se publica en una URL accesible, otras personas podrían abrir la interfaz.</div>
+  <nav aria-label="Secciones">
+    <button type="button" data-tab="resumen" aria-selected="true">Resumen</button><button type="button" data-tab="tareas" aria-selected="false">Tareas</button><button type="button" data-tab="fuentes" aria-selected="false">Fuentes</button><button type="button" data-tab="pruebas" aria-selected="false">Pruebas en el equipo</button>
+  </nav>
+  <section id="resumen"><h2>Vista general</h2><div class="grid" id="kpis"></div><div class="panel"><h3>Procesos representados</h3><p class="small">Categorías ilustrativas para probar la navegación; no indican avances reales.</p><div class="grid" id="procesos"></div></div></section>
+  <section id="tareas" hidden><h2>Tablero de tareas</h2><p class="small">Puedes cargar un CSV ficticio con encabezados <code>proceso;tarea;estado;prioridad;responsable;fuente</code>. Se acepta también coma como separador y campos entre comillas.</p><div class="controls"><input type="search" id="search" placeholder="Buscar proceso, tarea o responsable" aria-label="Buscar tareas"><label class="action">Abrir CSV local <input type="file" id="csv" accept=".csv,text/csv" hidden></label><button class="action" id="sample" type="button">Descargar CSV de ejemplo</button><button class="action" id="reset" type="button">Restaurar ejemplo</button></div><p id="importMessage" class="small" role="status"></p><div class="panel tablewrap"><table><thead><tr><th>Proceso</th><th>Tarea</th><th>Estado</th><th>Prioridad</th><th>Responsable</th><th>Fuente</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+  <section id="fuentes" hidden><h2>Fuentes y límites de esta prueba</h2><div class="grid"><div class="card"><h3>Archivos CSV</h3><p class="small">Carga manual desde el equipo. Permite comprobar lectura, búsqueda y presentación sin depender de instalaciones.</p></div><div class="card"><h3>Excel y SharePoint</h3><p class="small">Para actualización compartida y automática hay que verificar permisos, ubicación, autenticación y mecanismo autorizado por TI.</p></div><div class="card"><h3>SQL Server</h3><p class="small">La consulta a base de ejemplo requiere un servicio o proceso autorizado que acceda a la base. No introduzcas credenciales SQL en este HTML.</p></div><div class="card"><h3>Futuro AWS</h3><p class="small">Una capa de datos separada permitiría cambiar el origen más adelante, sujeto a la arquitectura que defina TI.</p></div></div></section>
+  <section id="pruebas" hidden><h2>Comprobaciones en el equipo corporativo</h2><div class="panel"><h3>Diagnóstico del navegador</h3><div id="diagnostics" class="small"></div><button class="action primary" type="button" id="run">Repetir diagnóstico</button></div>
+    <div class="panel"><h3>1. Prueba web, sin instalación en los equipos</h3><div class="step">Abre la URL de la prueba en dos equipos autorizados. Confirma que aparecen tarjetas y puedes cambiar de sección en ambos.</div><div class="step">En «Tareas», descarga el CSV de ejemplo, vuelve a cargarlo y comprueba que la tabla se actualiza. Prueba la búsqueda.</div><div class="step">Recarga la página en un equipo y confirma que sus datos vuelven al ejemplo. Comprueba que la carga de un equipo no cambia el otro: aún no hay persistencia ni colaboración.</div></div>
+    <div class="panel"><h3>2. Comprobación opcional en PowerShell</h3><p class="small">Ejecuta este comando únicamente si PowerShell está permitido. Consulta disponibilidad de herramientas; no instala ni modifica nada.</p><pre>Get-Command node, npm, python, py, sqlcmd -ErrorAction SilentlyContinue | Select-Object Name, Source</pre><p class="small">Si no aparece Node, React aún podría compilarse fuera del equipo y abrirse como archivos estáticos, siempre que TI permita distribuirlos. Para conexión SQL, un navegador por sí solo no basta.</p></div>
+    <div class="panel"><h3>3. Preguntas para TI</h3><div class="step">¿Se pueden abrir HTML y JavaScript locales y publicar archivos estáticos en una ubicación interna aprobada?</div><div class="step">¿Hay un servidor interno, API o flujo autorizado para leer SQL Server y SharePoint con control de acceso?</div><div class="step">¿Qué mecanismo de autenticación, roles y registro de cambios debe usar una aplicación del equipo?</div><div class="step">¿Existe Node o un canal aprobado para compilar React y desplegarlo? ¿Se permite usar Power Automate o listas SharePoint para una primera versión?</div></div>
+    <div class="panel"><h3>Cómo interpretar los resultados</h3><div class="tablewrap"><table><thead><tr><th>Resultado observado</th><th>Camino viable para el siguiente ensayo</th></tr></thead><tbody><tr><td>Abre HTML y lee CSV</td><td>Prototipo local de visualización; carga manual de archivos.</td></tr><tr><td>Permiten alojamiento estático interno</td><td>Interfaz compartida en HTML o React compilado.</td></tr><tr><td>Existe API/servicio aprobado para datos</td><td>Panel con actualización automática y permisos de usuario.</td></tr><tr><td>Solo Excel/SSMS aprobados</td><td>Validar primero la estructura de datos y solicitar un piloto formal a TI.</td></tr></tbody></table></div></div>
+  </section><p class="footer">Piloto estático · Sin API ni datos persistentes · 27 de noviembre de 2026</p>
+</div>
+<script>
+(() => {
+  'use strict';
+  const sample = [
+    {proceso:'Proceso A',tarea:'Revisar reglas de ejemplo',estado:'Por validar',prioridad:'Alta',responsable:'Equipo',fuente:'Informe de ejemplo'},
+    {proceso:'Proceso B',tarea:'Identificar campos ficticios',estado:'En análisis',prioridad:'Media',responsable:'Equipo',fuente:'CSV de ejemplo'},
+    {proceso:'Proceso C',tarea:'Inventariar fuentes ficticias',estado:'Pendiente',prioridad:'Alta',responsable:'Equipo',fuente:'Inventario de ejemplo'},
+    {proceso:'Proceso D',tarea:'Revisar relaciones de ejemplo',estado:'Pendiente',prioridad:'Media',responsable:'Equipo',fuente:'BI de ejemplo'}
+  ];
+  let data = sample.map(r => ({...r}));
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll('nav button').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => { b.setAttribute('aria-selected',String(b===button)); $(b.dataset.tab).hidden=b!==button; });
+    if (button.dataset.tab==='pruebas') diagnose();
+  }));
+  function render() {
+    const keys = new Set(data.map(r=>r.proceso).filter(Boolean));
+    const metrics = [['Procesos',keys.size],['Tareas',data.length],['Prioridad alta',data.filter(r=>r.prioridad.toLowerCase()==='alta').length],['Pendientes o por validar',data.filter(r=>/pendiente|validar/i.test(r.estado)).length]];
+    $('kpis').replaceChildren(...metrics.map(([label,value]) => {const e=document.createElement('div');e.className='card';const n=document.createElement('div');n.className='kpi';n.textContent=value;const l=document.createElement('div');l.className='muted';l.textContent=label;e.append(n,l);return e;}));
+    $('procesos').replaceChildren(...Array.from(keys).map(name => {const e=document.createElement('div');e.className='card';const h=document.createElement('h3');h.textContent=name;const p=document.createElement('span');p.className='badge';p.textContent=data.filter(r=>r.proceso===name).length+' tarea(s)';e.append(h,p);return e;}));
+    const query=$('search').value.trim().toLocaleLowerCase('es');
+    $('rows').replaceChildren(...data.filter(r=>Object.values(r).some(v=>v.toLocaleLowerCase('es').includes(query))).map(r=>{const tr=document.createElement('tr');['proceso','tarea','estado','prioridad','responsable','fuente'].forEach(k=>{const td=document.createElement('td');td.textContent=r[k];tr.append(td)});return tr;}));
+  }
+  // CSV with escaped quotes and embedded newlines; accepts comma or semicolon.
+  function parseCSV(text) {
+    const first=text.replace(/^\uFEFF/,'').split(/\r?\n/,1)[0];
+    const delimiter=(first.match(/;/g)||[]).length >= (first.match(/,/g)||[]).length ? ';' : ',';
+    const rows=[];let row=[],field='',quoted=false;
+    for(let i=0;i<text.length;i++) {const c=text[i];if(c==='"') {if(quoted&&text[i+1]==='"') {field+='"';i++}else quoted=!quoted;}else if(c===delimiter&&!quoted){row.push(field);field='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}
+    if(quoted)throw Error('Hay comillas sin cerrar.');
+    row.push(field);if(row.some(x=>x.trim()))rows.push(row);
+    if(!rows.length)throw Error('El CSV está vacío.');
+    const header=rows.shift().map(x=>x.replace(/^\uFEFF/,'').trim().toLowerCase());
+    const expected=['proceso','tarea','estado','prioridad','responsable','fuente'];
+    if(expected.some(x=>!header.includes(x)))throw Error('Faltan encabezados: '+expected.filter(x=>!header.includes(x)).join(', '));
+    if(rows.length>10000)throw Error('Para esta prueba usa 10.000 filas o menos.');
+    return rows.map((r,i)=>{if(r.length!==header.length)throw Error('Número de columnas demorrecto en la fila '+(i+2));const out={};expected.forEach(k=>out[k]=(r[header.indexOf(k)]||'').trim());return out;});
+  }
+  $('search').addEventListener('input',render);
+  $('csv').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>2*1024*1024)throw Error('Para esta prueba usa un CSV de máximo 2 MB.');const parsed=parseCSV(await file.text());data=parsed;$('importMessage').textContent=`Cargadas ${data.length} filas desde un archivo local. Se borrarán al recargar.`;render();}catch(err){$('importMessage').textContent='No se cargó el archivo: '+err.message;}finally{event.target.value='';}});
+  $('reset').addEventListener('click',()=>{data=sample.map(r=>({...r}));$('importMessage').textContent='Se restauraron los datos ficticios.';render();});
+  $('sample').addEventListener('click',()=>{const csv='\uFEFFproceso;tarea;estado;prioridad;responsable;fuente\r\n'+sample.map(r=>['proceso','tarea','estado','prioridad','responsable','fuente'].map(k=>'"'+r[k].replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='ejemplo_workspace_demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  function diagnose(){const tests=[['JavaScript',true,'El tablero se está ejecutando.'],['Acceso HTTPS',location.protocol==='https:','Protocolo detectado: '+location.protocol],['Lectura de archivos',!!(window.File&&window.FileReader&&window.Blob),'Necesaria para importar CSV.'],['Almacenamiento temporal',(()=>{try{const k='demo_test_'+Date.now();sessionStorage.setItem(k,'1');sessionStorage.removeItem(k);return true;}catch{return false;}})(),'Solo se comprueba el permiso; las tareas no se guardan allí.']];$('diagnostics').replaceChildren(...tests.map(([name,ok,detail])=>{const p=document.createElement('p');const b=document.createElement('span');b.className=ok?'ok':'warn';b.textContent=(ok?'✓ ':'• ')+name+': ';p.append(b,document.createTextNode(detail));return p;}));}
+  $('run').addEventListener('click',diagnose);render();
+})();
+</script>
+</body></html>
